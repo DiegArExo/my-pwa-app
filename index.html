@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dune Deck – My Projects</title>
+
+<!-- Shared styles first, then the dashboard shell -->
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/dashboard.css">
+
+<!-- ======================================================================
+     ADD A NEW PROJECT - STEP 1 of 2
+     Add one <link> line for the new project's own stylesheet.
+     Example:  <link rel="stylesheet" href="css/my-new-tool.css">
+     ====================================================================== -->
+<link rel="stylesheet" href="css/home-loan.css">
+<link rel="stylesheet" href="css/import-tax.css">
+<link rel="stylesheet" href="css/budget.css">
+<link rel="stylesheet" href="css/games.css">
+<link rel="stylesheet" href="css/disclaimer.css">
+<!-- (add new project stylesheets above this line) -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14212b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dune Deck">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+
+<header class="nav">
+  <nav class="nav-inner" aria-label="Main">
+    <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">◆</span>Dune Deck</a>
+    <button type="button" class="install" id="install" hidden>⬇ Install app</button>
+    <button class="toggle" id="toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="menu">☰</button>
+    <!-- The menu is built automatically from the registered projects -->
+    <ul class="menu" id="menu"></ul>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- HOME VIEW: the project cards (also built automatically) -->
+  <div class="view" id="view-home">
+    <section class="hero">
+      <div>
+        <h1>Your projects, one tap away</h1>
+        <p>Every tool and site I have built, in one place. Pick a card to open it.</p>
+      </div>
+      <div class="search">
+        <label for="q" hidden>Search projects</label>
+        <input id="q" type="search" placeholder="Search projects…" autocomplete="off">
+      </div>
+    </section>
+    <section class="grid" id="grid" aria-live="polite"></section>
+    <!-- To add a project, see the two "ADD A NEW PROJECT" comments in this file. -->
+  </div>
+
+  <!-- TOOL VIEW: whichever project is open is shown here, on the same page -->
+  <div class="view" id="view-tool" hidden>
+    <div id="tool-body"></div>
+  </div>
+
+  <!-- Shown on every page so the disclaimer is always one click away -->
+  <p class="site-foot">All results are estimates only and are not advice or final figures.
+    Confirm everything with the right official body or a qualified professional.
+    <a href="#/disclaimer">Read the full disclaimer</a>.</p>
+</main>
+
+<!-- The dashboard engine must load BEFORE the project scripts -->
+<script src="js/app.js"></script>
+
+<!-- ======================================================================
+     ADD A NEW PROJECT - STEP 2 of 2
+     1. Copy js/import-tax.js to js/my-new-tool.js and edit it. Change:
+          id    -> short name used in the URL (no spaces), e.g. "my-new-tool"
+          scope -> a CSS prefix, e.g. "mt" (put your styles under .mt in your css file)
+          title / tag / desc -> what shows in the menu and on the home card
+          mount() -> build your tool's HTML inside the "root" element
+     2. Add one <script> line for it below.
+     The menu item and the home card appear automatically, in this order.
+     ====================================================================== -->
+<script src="js/home-loan.js"></script>
+<script src="js/import-tax.js"></script>
+<script src="js/budget.js"></script>
+<script src="js/games.js"></script>
+<script src="js/disclaimer.js"></script>
+<!-- (add new project scripts above this line) -->
+
+<!-- Starts the dashboard. Keep this LAST. -->
+<script>Dune.start();</script>
+
+<!-- Makes the site installable and offline-ready (see manifest.json and sw.js) -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+let installEvent = null;
+const installBtn = document.getElementById('install');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; installBtn.hidden = false; });
+installBtn.addEventListener('click', async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null; installBtn.hidden = true;
+});
+window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
+</script>
+</body>
+</html>

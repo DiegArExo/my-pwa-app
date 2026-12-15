@@ -1,0 +1,18 @@
+/* ==========================================================================
+   DISCLAIMER.CSS  -  only what is special to the Disclaimer page.
+   Everything is scoped under .dc so it can never affect another tool.
+   ========================================================================== */
+.dc .doc{max-width:78ch}
+.dc .alert-box{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);
+  border-left-width:5px;border-radius:var(--radius);padding:16px 18px;font-weight:700;margin-bottom:24px}
+.dc .alert-box p{margin:0}
+.dc .alert-box p + p{margin-top:8px}
+.dc section{margin-bottom:26px}
+.dc h2{font-size:1.15rem;margin:0 0 8px}
+.dc p,.dc li{color:var(--ink)}
+.dc ul{padding-left:1.2rem;margin:8px 0}
+.dc li{margin-bottom:6px}
+.dc .contacts{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.dc .contacts .row span:first-child{color:var(--ink);font-weight:700}
+.dc .contacts .row span:last-child{color:var(--muted);font-weight:400;max-width:60%}
+.dc .updated{color:var(--muted);font-size:.85rem}

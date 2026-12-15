@@ -1,0 +1,5 @@
+/* ==========================================================================
+   IMPORT-TAX.CSS  -  only what is special to the Import Tax tool.
+   Everything is scoped under .it so it can never affect another tool.
+   ========================================================================== */
+.it .result-hero .big{font-size:clamp(1.6rem,4.5vw,2.1rem)}

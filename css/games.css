@@ -1,0 +1,10 @@
+/* ==========================================================================
+   GAMES.CSS  -  makes a game fill the whole window under the menu.
+   Everything is scoped so no other tool is affected. The games keep their
+   own styles inside the frame.
+   ========================================================================== */
+body.fullscreen-tool .wrap{max-width:none;padding:0}
+body.fullscreen-tool .site-foot{display:none}
+.gm .game-frame iframe{display:block;width:100%;border:0;background:#f3f6fb;
+  height:calc(100vh - 60px);
+  height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}

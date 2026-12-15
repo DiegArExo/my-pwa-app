@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Number Spiderweb Challenge</title>
+<meta name="claude:search" content="A timed number-finding game on a spiderweb of shuffled numbers. Choose your own range, such as 1 to 16 or 10 to 100, and tap the numbers in order before the clock runs out. Includes sound effects, a heartbeat in the last 10 seconds, win and time-up jingles, and a mute button. Similar to a Schulte table.">
+<style>
+:root{--bg:#f3f6fb;--fg:#182235;--card:#fff;--line:#dce3ed;--mut:#64748b;--web:#f5f7fb;--node:#fff;--nstroke:#7b91ae;--ntext:#17243a;--wl:#91a0b5;--acc:#2563eb;--sec:#eef2f7;--bar:#e8edf5;--ok:#16865b;--bad:#c84d4d;color-scheme:light;font-family:Arial,Helvetica,sans-serif;color:var(--fg);background:var(--bg);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1624;--fg:#e6ecf5;--card:#18223a;--line:#2a3652;--mut:#94a3b8;--web:#121b2e;--node:#223052;--nstroke:#5b7096;--ntext:#e6ecf5;--wl:#4d5f80;--acc:#3b82f6;--sec:#223052;--bar:#2a3652}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1624;--fg:#e6ecf5;--card:#18223a;--line:#2a3652;--mut:#94a3b8;--web:#121b2e;--node:#223052;--nstroke:#5b7096;--ntext:#e6ecf5;--wl:#4d5f80;--acc:#3b82f6;--sec:#223052;--bar:#2a3652}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px;min-height:100vh;overflow-x:hidden;background:var(--bg);color:var(--fg)}
+main{max-width:1500px;margin:0 auto}
+h1{margin:0 0 3px;font-size:clamp(20px,2vw,28px)}
+.subtitle{color:var(--mut);margin:0 0 10px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.panel,.stat{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px}
+.stat small{display:block;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.06em}
+.stat strong{display:block;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat.urgent{border-color:var(--bad);animation:beat 1s ease-in-out infinite}
+.stat.urgent strong{color:var(--bad)}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}36%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.stat.urgent{animation:none}}
+.controls{display:grid;grid-template-columns:1fr;gap:8px}
+.range-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.range-row button{padding:10px 12px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:12px;color:var(--mut)}
+.presets button{padding:5px 9px;font-size:12px}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut)}
+input,select{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--card);color:var(--fg)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+button{border:0;border-radius:9px;padding:9px 12px;font-size:14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--acc);color:#fff}
+.secondary{background:var(--sec);color:var(--fg);border:1px solid var(--line)}
+#message{margin-top:12px;color:var(--mut);font-size:14px;min-height:20px}
+.progress-line{height:10px;border-radius:20px;background:var(--bar);overflow:hidden;margin-top:10px}
+#progress{height:100%;width:0;background:var(--acc);transition:width .2s}
+.web-panel{min-width:0}
+.web-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+.web-wrap{background:var(--web);border-radius:12px;overflow:hidden}
+svg{display:block;width:100%;height:auto;max-height:calc(100vh - 190px);margin:0 auto;touch-action:manipulation}
+.node{cursor:pointer;outline:none}
+.node rect{fill:var(--node);stroke:var(--nstroke);stroke-width:2}
+.node text{fill:var(--ntext);font-size:var(--fs,13px);font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node.done rect{fill:var(--ok);stroke:var(--ok)}
+.node.done text{fill:#fff}
+.node.wrong rect{fill:var(--bad);stroke:var(--bad)}
+.node.wrong text{fill:#fff}
+.node.missing rect{fill:#f59e0b;stroke:#fbbf24;animation:lightup .7s ease-out}
+.node.missing text{fill:#2a1700}
+@keyframes lightup{0%{fill:#ffffff;stroke-width:12}100%{fill:#f59e0b;stroke-width:2}}
+@media(prefers-reduced-motion:reduce){.node.missing rect{animation:none}}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin-top:12px}
+#results{display:none;margin-top:14px}
+#results.show{display:block}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:12px}
+footer{font-size:12px;color:var(--mut);margin:18px 2px}
+@media(min-width:900px){
+  body{padding:8px}
+  .game-layout{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:10px;align-items:start}
+  .left-column{display:flex;flex-direction:column;gap:8px}
+  .web-wrap{height:calc(100vh - 155px);min-height:520px;display:flex;align-items:center;justify-content:center}
+  .web-wrap svg{height:100%;width:auto;max-width:100%;max-height:100%}
+}
+@media(max-width:899px){.stats{grid-template-columns:repeat(2,1fr)}.left-column .panel{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Number Spiderweb Challenge</h1>
+  <p class="subtitle">Pick your own range, then find every number in ascending order as quickly as possible.</p>
+
+  <section class="stats" aria-label="Game statistics">
+    <div class="stat" id="timeStat"><small>TIME LEFT</small><strong id="time">02:00</strong></div>
+    <div class="stat"><small>FIND NUMBER</small><strong id="next">1</strong></div>
+    <div class="stat"><small>FOUND</small><strong id="found">0/100</strong></div>
+    <div class="stat"><small>ACCURACY</small><strong id="accuracy">100%</strong></div>
+  </section>
+
+  <div class="game-layout">
+    <div class="left-column">
+      <section class="panel">
+        <label>Game progress <span id="percent" style="float:right">0%</span></label>
+        <div class="progress-line"><div id="progress"></div></div>
+      </section>
+
+      <section class="panel">
+        <div class="controls">
+          <div class="range-row">
+            <label>From number
+              <input id="lo" type="number" inputmode="numeric" min="1" max="999" value="1">
+            </label>
+            <label>To number
+              <input id="hi" type="number" inputmode="numeric" min="1" max="999" value="100">
+            </label>
+            <button class="primary" id="apply" title="Resize the web to this range">✓ Publish</button>
+          </div>
+        </div>
+        <div class="presets" id="presets">
+          <span>Quick:</span>
+          <button class="secondary" data-lo="1" data-hi="16">1–16</button>
+          <button class="secondary" data-lo="1" data-hi="25">1–25</button>
+          <button class="secondary" data-lo="1" data-hi="50">1–50</button>
+          <button class="secondary" data-lo="10" data-hi="100">10–100</button>
+          <button class="secondary" data-lo="1" data-hi="100">1–100</button>
+        </div>
+        <div class="hint" id="rangeHint">Press Publish (or Enter) to resize the web. It holds 5 to 100 numbers (<span id="count">100</span> now).</div>
+        <div class="controls" style="margin-top:12px">
+          <label>Player name
+            <input id="player" maxlength="35" value="Player 1" placeholder="Enter player name">
+          </label>
+          <label>Time limit
+            <select id="duration">
+              <option value="30">30 seconds</option>
+              <option value="60">1 minute</option>
+              <option value="120" selected>2 minutes</option>
+              <option value="180">3 minutes</option>
+              <option value="300">5 minutes</option>
+              <option value="600">10 minutes</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="random">⤨ Randomize numbers</button>
+          <button class="primary" id="start">▶ Start game</button>
+          <button class="secondary" id="reset">↻ Reset</button>
+          <button class="secondary" id="mute" aria-pressed="false">🔊 Sound on</button>
+        </div>
+        <div id="message" role="status" aria-live="polite">Choose a range, randomize, and start when ready.</div>
+      </section>
+    </div>
+
+    <section class="panel web-panel">
+      <div class="web-heading"><strong>Number web</strong><span id="rangeLabel" style="font-size:12px;color:var(--mut)">Find 1 → 100</span></div>
+      <div class="web-wrap">
+        <svg id="web" viewBox="0 0 800 800" role="group" aria-label="Spiderweb of randomly arranged numbers"></svg>
+      </div>
+      <div class="legend"><span>🟢 Correctly found</span><span>⚪ Not found</span><span>🟠 Missing (revealed when time is up)</span></div>
+    </section>
+  </div>
+
+  <section class="panel" id="results">
+    <h2 id="resultTitle" style="margin:0 0 8px;font-size:20px">Results</h2>
+    <p id="resultText" style="margin:0 0 12px"></p>
+    <button class="primary" id="again">New player / Play again</button>
+  </section>
+
+  <section class="panel" style="margin-top:14px">
+    <strong>Leaderboard</strong>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Player</th><th>Range</th><th>Found</th><th>Time</th><th>Accuracy</th></tr></thead>
+      <tbody id="history"><tr><td colspan="5" style="color:var(--mut)">No completed games yet.</td></tr></tbody>
+    </table></div>
+  </section>
+  <footer>Tip: Use the same range and time limit for every player to compare results fairly.</footer>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const svg = $('web');
+  const NS = 'http://www.w3.org/2000/svg';
+  const MIN_COUNT = 5, MAX_COUNT = 100, MAX_NUM = 999;
+
+  // ---------- SOUND (Web Audio, no files needed) ----------
+  let ac = null, muted = false;
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(freq, dur, o = {}) {
+    if (muted) return;
+    const a = audio(); if (!a) return;
+    const type = o.type || 'sine', vol = o.vol || 0.12, t = a.currentTime + (o.delay || 0);
+    const osc = a.createOscillator(), gain = a.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq + o.slide), t + dur);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(a.destination);
+    osc.start(t); osc.stop(t + dur + 0.03);
+  }
+  const sfx = {
+    correct(streak, count) {
+      tone(520 + Math.min(streak, 15) * 30, 0.09, { type: 'triangle', vol: 0.14 });
+      if (count % 10 === 0) { tone(880, 0.15, { delay: 0.08 }); tone(1175, 0.22, { delay: 0.17 }); }
+    },
+    wrong() { tone(160, 0.22, { type: 'sawtooth', vol: 0.09, slide: -60 }); },
+    ui() { tone(700, 0.04, { type: 'square', vol: 0.035 }); },
+    reveal(i) { tone(480 + Math.min(i, 30) * 20, 0.06, { type: 'triangle', vol: 0.07 }); },
+    start() { tone(440, 0.1); tone(660, 0.1, { delay: 0.1 }); tone(880, 0.22, { delay: 0.2 }); },
+    heartbeat(strong) {
+      const v = strong ? 0.55 : 0.4;
+      tone(70, 0.16, { vol: v, slide: -30 }); tone(140, 0.1, { type: 'triangle', vol: 0.1 });
+      tone(60, 0.2, { delay: 0.17, vol: v * 0.8, slide: -25 }); tone(120, 0.1, { delay: 0.17, type: 'triangle', vol: 0.08 });
+    },
+    win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.28, { type: 'triangle', vol: 0.14, delay: i * 0.12 })); },
+    timeUp() {
+      tone(392, 0.25, { type: 'square', vol: 0.07 });
+      tone(330, 0.25, { type: 'square', vol: 0.07, delay: 0.25 });
+      tone(262, 0.55, { type: 'square', vol: 0.07, delay: 0.5, slide: -40 });
+    }
+  };
+
+  // ---------- WEB LAYOUT: a centre node plus rings, sized to fit any count ----------
+  let positions = [], links = [], adj = [], nodeSize = 44, fontSize = 13;
+  function buildLayout(N) {
+    positions = [{x:400, y:400}]; links = [];
+    const rest = N - 1;
+    const R = Math.max(1, Math.min(Math.round(Math.sqrt(N / 3.2)), Math.floor(rest / 4)));
+    const Rmax = Math.min(348, 110 + 80 * R);
+    const radii = [];
+    for (let i = 0; i < R; i++) radii.push(R === 1 ? Rmax : 83 + i * (Rmax - 83) / (R - 1));
+    const sum = radii.reduce((a, b) => a + b, 0);
+    const counts = radii.map(r => Math.max(4, Math.round(rest * r / sum)));
+    let diff = rest - counts.reduce((a, b) => a + b, 0), guard = 0;
+    while (diff !== 0 && guard++ < 500) {
+      let pick = -1, best = diff > 0 ? Infinity : -Infinity;
+      counts.forEach((c, i) => {
+        const d = c / radii[i];
+        if (diff > 0 ? d < best : (d > best && c > 4)) { best = d; pick = i; }
+      });
+      if (pick < 0) break;
+      counts[pick] += diff > 0 ? 1 : -1; diff += diff > 0 ? -1 : 1;
+    }
+    let offset = 1;
+    counts.forEach((count, ring) => {
+      const radius = radii[ring];
+      for (let i = 0; i < count; i++) {
+        const angle = 2*Math.PI*i/count - Math.PI/2 + (ring%2)*Math.PI/count;
+        positions.push({x:400 + radius*Math.cos(angle), y:400 + radius*Math.sin(angle)});
+      }
+      for (let i = 0; i < count; i++) {
+        const cur = offset + i;
+        links.push([cur, offset + (i+1)%count]);
+        if (ring === 0) links.push([0, cur]);
+        else {
+          const prevCount = counts[ring-1], prevStart = offset - prevCount;
+          const p = Math.floor(i*prevCount/count);
+          links.push([cur, prevStart + p]);
+          links.push([cur, prevStart + (p+1)%prevCount]);
+        }
+      }
+      offset += count;
+    });
+    adj = positions.map(() => []);
+    links.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+    nodeSize = N <= 20 ? 64 : N <= 40 ? 56 : N <= 70 ? 48 : 44;
+    const base = N <= 20 ? 26 : N <= 40 ? 22 : N <= 70 ? 17 : 13;
+    const chars = String(MAX_NUM).length && String(hi).length;
+    fontSize = Math.min(base, Math.floor(nodeSize * 0.8 / (chars * 0.62)));
+  }
+
+  let numbers = [], lo = 1, hi = 100, total = 100, found = 0, next = 1, wrong = 0, seconds = 120, streak = 0;
+  let running = false, ended = false, timer = null, revealTimer = null;
+  const leaderboard = [];
+
+  function shuffle(a) {
+    for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function makeSvg(tag, attrs, parent) {
+    const el = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    parent.appendChild(el);
+    return el;
+  }
+  function formatTime(v) { return String(Math.floor(v/60)).padStart(2,'0') + ':' + String(v%60).padStart(2,'0'); }
+  function say(m) { $('message').textContent = m; }
+
+  // Read and tidy the chosen range. Returns a note if it had to be adjusted.
+  function readRange() {
+    let a = Math.round(Number($('lo').value)), b = Math.round(Number($('hi').value)), note = '';
+    if (!Number.isFinite(a) || a < 1) { a = 1; note = 'Numbers start at 1 or higher.'; }
+    if (!Number.isFinite(b) || b < 1) b = a + MIN_COUNT - 1;
+    if (a > MAX_NUM) { a = MAX_NUM - MIN_COUNT + 1; note = 'Largest allowed number is ' + MAX_NUM + '.'; }
+    if (b > MAX_NUM) { b = MAX_NUM; note = 'Largest allowed number is ' + MAX_NUM + '.'; }
+    if (b < a) { const t = a; a = b; b = t; }
+    if (b - a + 1 < MIN_COUNT) { b = Math.min(MAX_NUM, a + MIN_COUNT - 1); a = b - MIN_COUNT + 1; note = 'The web needs at least ' + MIN_COUNT + ' numbers.'; }
+    if (b - a + 1 > MAX_COUNT) { b = a + MAX_COUNT - 1; note = 'The web holds at most ' + MAX_COUNT + ' numbers.'; }
+    $('lo').value = a; $('hi').value = b;
+    return { a, b, note };
+  }
+
+  // A glowing light follows the web lines to each missing number and lights it up.
+  let revealRaf = null, revealToken = 0, revealLayer = null;
+  function webPath(from, to) {
+    const prev = new Map([[from, -1]]), queue = [from];
+    for (let q = 0; q < queue.length && !prev.has(to); q++) {
+      adj[queue[q]].forEach(nb => { if (!prev.has(nb)) { prev.set(nb, queue[q]); queue.push(nb); } });
+    }
+    const path = [];
+    for (let c = to; c !== -1; c = prev.get(c)) path.push(c);
+    return path.reverse();
+  }
+  function stopReveal() {
+    clearTimeout(revealTimer); cancelAnimationFrame(revealRaf); revealToken++;
+    if (revealLayer) { revealLayer.remove(); revealLayer = null; }
+  }
+  function revealMissing() {
+    stopReveal();
+    const missing = [];
+    for (let n = next; n <= hi; n++) missing.push(n);
+    if (!missing.length) return;
+    const token = revealToken;
+    const idxOf = n => numbers.indexOf(n);
+    const speed = Math.min(1300, 200 + missing.length * 25);
+    const layer = makeSvg('g', {'pointer-events':'none'}, svg);
+    revealLayer = layer;
+    const light = makeSvg('g', {}, layer);
+    makeSvg('circle', {r:26, fill:'#f59e0b', opacity:.22}, light);
+    makeSvg('circle', {r:15, fill:'#fbbf24', opacity:.55}, light);
+    makeSvg('circle', {r:6, fill:'#ffffff'}, light);
+    let cur = next > lo ? idxOf(next-1) : 0, leg = 0;
+    const start = positions[cur];
+    light.setAttribute('transform', 'translate(' + start.x + ',' + start.y + ')');
+
+    function startLeg() {
+      if (token !== revealToken) return;
+      if (leg >= missing.length) {
+        say('Missing: ' + missing[0] + (missing.length > 1 ? ' to ' + hi : '') + ' lit up in orange.');
+        light.style.transition = 'opacity .6s'; light.style.opacity = 0;
+        revealTimer = setTimeout(() => { if (token === revealToken) { layer.remove(); revealLayer = null; } }, 700);
+        return;
+      }
+      const target = idxOf(missing[leg]);
+      const pts = webPath(cur, target).map(i => positions[i]);
+      const seg = [0];
+      for (let k = 1; k < pts.length; k++) seg.push(seg[k-1] + Math.hypot(pts[k].x-pts[k-1].x, pts[k].y-pts[k-1].y));
+      const tot = seg[seg.length-1];
+      const trail = makeSvg('polyline', {fill:'none', stroke:'#f59e0b', 'stroke-width':6, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:.9}, layer);
+      trail.style.transition = 'opacity .8s';
+      layer.insertBefore(trail, light);
+      const t0 = performance.now();
+      function frame(now) {
+        if (token !== revealToken) return;
+        const d = Math.min(tot, Math.max(0, (now-t0)/1000*speed));
+        let k = 1;
+        while (k < seg.length-1 && seg[k] < d) k++;
+        const f = Math.min(1, (d-seg[k-1])/((seg[k]-seg[k-1]) || 1));
+        const x = pts[k-1].x + (pts[k].x-pts[k-1].x)*f, y = pts[k-1].y + (pts[k].y-pts[k-1].y)*f;
+        light.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+        trail.setAttribute('points', pts.slice(0, k).map(p => p.x + ',' + p.y).concat(x + ',' + y).join(' '));
+        if (d < tot) { revealRaf = requestAnimationFrame(frame); return; }
+        const node = svg.querySelector('.node[data-number="' + missing[leg] + '"]');
+        if (node) node.classList.add('missing');
+        sfx.reveal(leg+1);
+        trail.style.opacity = 0;
+        setTimeout(() => trail.remove(), 900);
+        cur = target; leg++;
+        startLeg();
+      }
+      revealRaf = requestAnimationFrame(frame);
+    }
+    revealTimer = setTimeout(() => { say('Following the web to the missing numbers…'); startLeg(); }, 900);
+  }
+
+  function update() {
+    $('time').textContent = formatTime(seconds);
+    $('timeStat').classList.toggle('urgent', running && seconds <= 10 && seconds > 0);
+    $('next').textContent = ended ? '—' : next;
+    $('found').textContent = found + '/' + total;
+    $('accuracy').textContent = (found + wrong ? Math.round(found/(found+wrong)*100) : 100) + '%';
+    const pct = Math.round(found/total*100);
+    $('percent').textContent = pct + '%';
+    $('progress').style.width = pct + '%';
+    svg.querySelectorAll('.node').forEach(n => n.classList.toggle('done', Number(n.dataset.number) < next));
+  }
+
+  function drawWeb() {
+    svg.replaceChildren();
+    svg.style.setProperty('--fs', fontSize + 'px');
+    const half = nodeSize / 2;
+    const lineLayer = makeSvg('g', {stroke:'var(--wl)', 'stroke-width':2, opacity:.75, fill:'none'}, svg);
+    links.forEach(([a, b]) => makeSvg('line', {x1:positions[a].x, y1:positions[a].y, x2:positions[b].x, y2:positions[b].y}, lineLayer));
+    const nodeLayer = makeSvg('g', {}, svg);
+    numbers.forEach((number, index) => {
+      const p = positions[index];
+      const g = makeSvg('g', {class:'node', 'data-number':number, role:'button', tabindex:'0', 'aria-label':'Number ' + number}, nodeLayer);
+      makeSvg('rect', {x:p.x-half, y:p.y-half, width:nodeSize, height:nodeSize, rx:Math.round(nodeSize/5)}, g);
+      const t = makeSvg('text', {x:p.x, y:p.y+1}, g);
+      t.textContent = number;
+      g.addEventListener('click', () => selectNumber(number, g));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNumber(number, g); } });
+    });
+    update();
+  }
+
+  function randomize() {
+    if (running) return;
+    stopReveal();
+    const r = readRange();
+    lo = r.a; hi = r.b; total = hi - lo + 1;
+    buildLayout(total);
+    numbers = shuffle(Array.from({length:total}, (_, i) => lo + i));
+    found = 0; wrong = 0; next = lo; streak = 0; ended = false;
+    seconds = Number($('duration').value);
+    $('count').textContent = total;
+    $('rangeLabel').textContent = 'Find ' + lo + ' → ' + hi;
+    $('results').classList.remove('show');
+    drawWeb();
+    say((r.note ? r.note + ' ' : '') + 'New random arrangement ready (' + total + ' numbers). Find number ' + lo + ' to begin.');
+  }
+
+  function selectNumber(number, node) {
+    if (!running || ended) return;
+    if (number === next) {
+      found++; next++; streak++;
+      if (found === total) { finish(true); return; }
+      sfx.correct(streak, found);
+      say('Correct! Now find number ' + next + '.');
+    } else {
+      wrong++; streak = 0;
+      sfx.wrong();
+      node.classList.add('wrong');
+      setTimeout(() => node.classList.remove('wrong'), 350);
+      say('Not quite! Keep looking for ' + next + '.');
+    }
+    update();
+  }
+
+  function setControls(d) {
+    ['start', 'random', 'duration', 'lo', 'hi', 'apply'].forEach(id => $(id).disabled = d);
+    document.querySelectorAll('#presets button').forEach(b => b.disabled = d);
+  }
+
+  function startGame() {
+    if (running) return;
+    if (ended || numbers.length !== total) randomize();
+    running = true;
+    stopReveal();
+    streak = 0;
+    setControls(true);
+    audio();
+    sfx.start();
+    say('Game started! Find number ' + lo + '.');
+    timer = setInterval(() => {
+      seconds--;
+      update();
+      if (seconds > 0 && seconds <= 10) sfx.heartbeat(seconds <= 5);
+      if (seconds <= 0) finish(false);
+    }, 1000);
+  }
+
+  function finish(won) {
+    clearInterval(timer);
+    running = false; ended = true;
+    setControls(false);
+    if (won) sfx.correct(streak, total);
+    setTimeout(() => won ? sfx.win() : sfx.timeUp(), won ? 250 : 0);
+    const elapsed = Number($('duration').value) - seconds;
+    const accuracy = Math.round(found/(found+wrong || 1)*100);
+    const name = $('player').value.trim() || 'Player';
+    $('resultTitle').textContent = won ? '🏆 Challenge completed!' : '⏰ Time is up!';
+    $('resultText').textContent = name + ' found ' + found + ' of ' + total + ' numbers (' + lo + '–' + hi + '). Accuracy: ' + accuracy + '%. Time used: ' + formatTime(elapsed) + '.';
+    $('results').classList.add('show');
+    leaderboard.unshift({name, range:lo + '–' + hi, found:found + '/' + total, time:formatTime(elapsed), accuracy});
+    renderLeaderboard();
+    say(won ? 'Amazing! All ' + total + ' numbers found.' : 'Time has ended. Try again to improve your score.');
+    if (!won) revealMissing();
+    update();
+  }
+
+  function renderLeaderboard() {
+    const body = $('history');
+    body.replaceChildren();
+    leaderboard.slice(0, 20).forEach(e => {
+      const row = document.createElement('tr');
+      [e.name, e.range, e.found, e.time, e.accuracy + '%'].forEach(v => {
+        const c = document.createElement('td'); c.textContent = v; row.appendChild(c);
+      });
+      body.appendChild(row);
+    });
+  }
+
+  function resetGame() {
+    clearInterval(timer);
+    running = false; ended = false;
+    setControls(false);
+    randomize();
+  }
+
+  $('random').addEventListener('click', () => { sfx.ui(); randomize(); });
+  $('start').addEventListener('click', startGame);
+  $('reset').addEventListener('click', () => { sfx.ui(); resetGame(); });
+  $('again').addEventListener('click', () => { sfx.ui(); resetGame(); });
+  $('mute').addEventListener('click', () => {
+    muted = !muted;
+    $('mute').textContent = muted ? '🔇 Sound off' : '🔊 Sound on';
+    $('mute').setAttribute('aria-pressed', String(muted));
+    if (!muted) sfx.ui();
+  });
+  $('duration').addEventListener('change', () => { if (!running) { seconds = Number($('duration').value); update(); } });
+  $('apply').addEventListener('click', () => { if (!running) { sfx.ui(); randomize(); } });
+  ['lo', 'hi'].forEach(id => $(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); if (!running) { sfx.ui(); randomize(); } }
+  }));
+  document.querySelectorAll('#presets button').forEach(b => b.addEventListener('click', () => {
+    if (running) return;
+    sfx.ui();
+    $('lo').value = b.dataset.lo; $('hi').value = b.dataset.hi;
+    randomize();
+  }));
+
+  randomize();
+})();
+</script>
+</body>
+</html>

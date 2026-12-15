@@ -1,0 +1,5 @@
+/* ==========================================================================
+   HOME-LOAN.CSS  -  only what is special to the Home Loan tool.
+   Everything is scoped under .hl so it can never affect another tool.
+   ========================================================================== */
+.hl .callout small{color:var(--muted)}

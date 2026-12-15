@@ -1,14 +1,19 @@
-# Number Spiderweb Challenge: mobile package
+# Dune Deck: host it and install it on your phone
 
-Files: index.html (the game), manifest.json, sw.js (offline), icons.
+## 1. Host it (free, about 2 minutes)
+Pick one:
+- Netlify Drop (easiest): go to app.netlify.com/drop and drag this whole folder onto the page. You get a link like https://something.netlify.app
+- GitHub Pages: upload the folder contents to a repository, then Settings > Pages > deploy from the main branch.
+- Cloudflare Pages: Workers & Pages > Create > Pages > Upload assets.
+The site must be on https (all of these are). Opening index.html from a file will not install.
 
-## Fastest: install from your phone (Android and iPhone)
-1. Upload this whole folder to any HTTPS static host (Netlify Drop, GitHub Pages, Cloudflare Pages).
-2. Android (Chrome): open the link, menu, "Install app" / "Add to Home screen".
-   iPhone (Safari): open the link, Share, "Add to Home Screen".
-It then opens full screen like a normal app and works offline.
+## 2. Put it on your phone
+- Android (Chrome): open your link. Tap the "Install app" button in the menu bar, or Chrome menu > Install app.
+- iPhone (Safari only): open your link, tap Share, then "Add to Home Screen".
+It then opens full screen with its own icon, and works offline.
 
-## Real app files (APK / Play Store / App Store)
-1. Host the folder as above.
-2. Go to pwabuilder.com, enter your site URL, and download the Android package (APK/AAB) or the iOS project.
-3. Play Store needs a one-time developer fee (about $25); the App Store needs an Apple developer account (about $99 a year) and a Mac to build.
+## 3. When you change the site
+Re-upload the files, and in sw.js change 'dune-deck-v1' to 'dune-deck-v2' so phones pick up the update.
+
+## Optional: a real APK / store listing
+Go to pwabuilder.com, enter your link, and download the Android (APK/AAB) or iOS package.

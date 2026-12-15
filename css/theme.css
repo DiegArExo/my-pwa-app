@@ -1,0 +1,98 @@
+/* ==========================================================================
+   THEME.CSS  -  shared look for the WHOLE app (colours, type, inputs, buttons,
+   result panels). Every tool uses these classes, so everything stays consistent.
+   Change a colour here and it changes everywhere.
+   ========================================================================== */
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --ink:#14212b; --muted:#5b6b78; --line:#d6dde3;
+  --field:#f5f7f9; --nav:#14212b; --nav-ink:#f1f5f8; --chip:#e6ecf1;
+  --accent:#c8891a; --accent-ink:#14212b;
+  --hero:#14212b; --hero-ink:#ffffff; --hero-sub:#b8c6d1;
+  --good:#12a150; --good-bg:#e7f7ee;
+  --bad:#d92d20;  --bad-bg:#fdecea;
+  --warn:#a15c00; --warn-bg:#fff4e0;
+  --radius:12px;
+  --font:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c141b; --surface:#16222d; --ink:#eaf0f5; --muted:#94a5b3; --line:#27384a;
+    --field:#101b25; --nav:#0a1117; --nav-ink:#eaf0f5; --chip:#223142;
+    --hero:#0a1117; --hero-sub:#94a5b3;
+    --good:#4ade80; --good-bg:#12301f; --bad:#f87171; --bad-bg:#3a1a1a;
+    --warn:#fbbf24; --warn-bg:#3a2a0f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c141b; --surface:#16222d; --ink:#eaf0f5; --muted:#94a5b3; --line:#27384a;
+  --field:#101b25; --nav:#0a1117; --nav-ink:#eaf0f5; --chip:#223142;
+  --hero:#0a1117; --hero-sub:#94a5b3;
+  --good:#4ade80; --good-bg:#12301f; --bad:#f87171; --bad-bg:#3a1a1a;
+  --warn:#fbbf24; --warn-bg:#3a2a0f; color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---- Page heading used at the top of every tool ---- */
+.tool-head{margin-bottom:24px}
+.tool-head h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.tool-head p{margin:0;color:var(--muted);max-width:60ch}
+
+/* ---- Layout helpers ---- */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media (max-width:760px){.two-col{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);
+  border-radius:var(--radius);padding:clamp(18px,3vw,28px)}
+.panel h2{font-size:1.1rem;margin:0 0 18px}
+
+/* ---- Form fields ---- */
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}
+.input-wrap{display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);
+  border-radius:10px;overflow:hidden}
+.input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,137,26,.25)}
+.input-wrap .unit{padding:0 12px;color:var(--muted);font-weight:700;border-right:1px solid var(--line);
+  align-self:stretch;display:flex;align-items:center}
+.input-wrap .unit.after{border-right:0;border-left:1px solid var(--line)}
+.input-wrap input,.input-wrap select{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);
+  font:inherit;font-size:1.05rem;padding:12px}
+.input-wrap input:focus,.input-wrap select:focus{outline:none}
+.input-wrap select option{background:var(--surface);color:var(--ink)}
+.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.fixed-terms{display:flex;gap:12px;margin:4px 0 20px}
+.fixed-terms div{flex:1;background:var(--field);border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.fixed-terms b{display:block;font-size:1.05rem}
+.fixed-terms small{color:var(--muted)}
+
+/* ---- Buttons ---- */
+.btn{width:100%;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;font:inherit;
+  font-weight:800;font-size:1rem;padding:14px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+
+/* ---- Results ---- */
+.result-hero{background:var(--hero);color:var(--hero-ink);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.result-hero small{color:var(--hero-sub)}
+.result-hero .big{font-size:clamp(1.7rem,5vw,2.3rem);font-weight:800;letter-spacing:-.02em;margin-top:2px;overflow-wrap:anywhere}
+.rows{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{font-weight:700;text-align:right}
+.callout{border-radius:var(--radius);padding:16px;margin-bottom:16px;background:var(--good-bg)}
+.callout .amt{font-size:1.6rem;font-weight:800;color:var(--good)}
+.callout.deficit{background:var(--bad-bg);border:1px solid var(--bad)}
+.callout.deficit .amt{color:var(--bad)}
+.callout .msg{margin:6px 0 0;font-weight:700;color:var(--bad)}
+.badge{border-radius:var(--radius);padding:14px 16px;font-weight:700}
+.badge.ok{background:var(--good-bg);color:var(--good)}
+.badge.alert{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn)}
+.badge.idle{background:var(--field);color:var(--muted)}
+.note{font-size:.8rem;color:var(--muted);margin-top:16px}
+.note.warn{background:var(--warn-bg);color:var(--warn);border-left:4px solid var(--warn);
+  border-radius:6px;padding:12px 14px;line-height:1.6}
